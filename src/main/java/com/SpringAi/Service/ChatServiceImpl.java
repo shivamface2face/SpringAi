@@ -15,46 +15,25 @@ public class ChatServiceImpl implements ChatService{
     }
 
     @Override
-    public Tut chat(String query) {
+    public String chat(String query) {
 
         String promptResponse="who is the president of USA?";
-//        LLM call for response
 
-//       String response = chatClient
-//               .prompt()
-//               .user(promptResponse)
-//               .system("he is not a good president")
-//               .call()
-//               .content();
+        Prompt prompt=new Prompt(query);
 
-//        Prompt prompt=new Prompt();
-//
-//        String response=chatClient
-//                .prompt(promptResponse)
-//                .call()
-//                .content();
+        String qr="As a expert coder in java and spring boot :{query}";
 
-//        chatResponse
+//        String qr="As a expert coder in java and spring boot "+query;
 
-//        var response=chatClient
-//                .prompt(promptResponse)
-//                .call()
-//                .chatResponse()
-//                .getMetadata();
-//
-//        System.out.println(response);
-//
-//        return "";
-
-//         normal way
-
-        Tut response=chatClient
-                .prompt(query)
+        String res=chatClient
+                .prompt()
+                .user(q->q.text(qr).param("query",query))
                 .call()
-                .entity(Tut.class);
+                .content();
 
 
-     return response;
+
+     return res;
 
 
 

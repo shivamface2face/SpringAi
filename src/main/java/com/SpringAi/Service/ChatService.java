@@ -4,5 +4,5 @@ import com.SpringAi.entity.Tut;
 
 public interface ChatService {
 
-    public Tut chat(String query);
+    public String chat(String query);
 }
