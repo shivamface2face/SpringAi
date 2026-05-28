@@ -6,6 +6,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ext.javatime.ser.DurationSerializer;
 
 import java.util.Map;
 
@@ -67,24 +68,38 @@ public class ChatServiceImpl implements ChatService{
 //     Prompt prompt=new Prompt(renderExample);
 
 //       role based template
+//
+//       var systemPromptTemplate= SystemPromptTemplate.builder()
+//               .template("you are a expert coder in java and spring boot")
+//               .build();
+//       var sytemMessage=systemPromptTemplate.createMessage();
+//
+//       var userPromptTemplate=PromptTemplate.builder().template("what is tech name{}? tell me about example{}?").build();
+//       var userMessage=userPromptTemplate.createMessage(Map.of(
+//               "name","java",
+//               "example","spring boot"
+//       ));
+//
+////    Prompt prompt= new Prompt(systemPromptTemplate,userMessage);
+//       Prompt prompt = new Prompt(java.util.List.of(sytemMessage, userMessage));
 
-       var systemPromptTemplate= SystemPromptTemplate.builder()
-               .template("you are a expert coder in java and spring boot")
-               .build();
-       var sytemMessage=systemPromptTemplate.createMessage();
 
-       var userPromptTemplate=PromptTemplate.builder().template("what is tech name{}? tell me about example{}?").build();
-       var userMessage=userPromptTemplate.createMessage(Map.of(
-               "name","java",
-               "example","spring boot"
-       ));
-
-//    Prompt prompt= new Prompt(systemPromptTemplate,userMessage);
-       Prompt prompt = new Prompt(java.util.List.of(sytemMessage, userMessage));
+//
 
 
-    return this.chatClient
-            .prompt(prompt).call().content();
+
+       String java = "java";
+       return this.chatClient
+            .prompt()
+            .system(system->
+                    system.text("you are a good coder in java and spring boot"))
+               .user(user->
+                       user.text("what is tech name{}? tell me about example{}?")
+                               .param("name", "java")
+                               .param("example", "spring boot"))
+
+               .call()
+               .content();
 }
 
 
