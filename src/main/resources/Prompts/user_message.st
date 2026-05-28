@@ -1,0 +1,1 @@
+what is tech name{}? tell me about example{}?
