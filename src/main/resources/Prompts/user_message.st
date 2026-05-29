@@ -1,1 +1,2 @@
-what is tech name{}? tell me about example{}?
+Explain the coding concept {name}
+with example of {example}
