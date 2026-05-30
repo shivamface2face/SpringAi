@@ -1,5 +1,6 @@
 package com.SpringAi.AiConfig;
 
+import com.SpringAi.Advisor.TokenPrintAdvisor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -16,7 +17,8 @@ public class Config {
 
         return builder
                 .defaultAdvisors(
-                        new SimpleLoggerAdvisor(),
+//                        new SimpleLoggerAdvisor(),
+                        new TokenPrintAdvisor(),
                         new SafeGuardAdvisor(List.of("games"))
                 )
                 .build();
