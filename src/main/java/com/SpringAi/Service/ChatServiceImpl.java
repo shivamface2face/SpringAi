@@ -6,7 +6,7 @@ import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.core.io.Resource;
-
+import reactor.core.publisher.Flux;
 
 
 @Service
@@ -35,6 +35,16 @@ public class ChatServiceImpl implements ChatService {
                                 .param("name", query)
                                 .param("example", "spring boot"))
                 .call()
+                .content();
+    }
+
+    @Override
+    public Flux<String> streamChat(String query) {
+        return chatClient
+                .prompt()
+                .system(system ->system.text("you are a python dev"))
+                .user(user ->user.text(this.resourceUserMessage).param("name",query).param("example","gen ai"))
+                .stream()
                 .content();
     }
 }
