@@ -1,2 +1,2 @@
-Explain the coding concept {name}
-with example of {example}
+User query:
+{query}
