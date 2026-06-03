@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -43,31 +44,33 @@ public class ChatServiceImpl implements ChatService {
 
 //        load the data from vector store
 
-        SearchRequest searchRequest=SearchRequest
-                                    .builder()
-                                  .topK(5)
-                .similarityThreshold(0.6)
-                .query(query)
-                                 .build();
-
-      List<Document> documentList=this.vectorStore.similaritySearch(searchRequest);
-
-//        similar search in vector
-        List<String> document =documentList.stream().map(Document::getText).toList();
-         String context= String.join(",",document);
-
-         logger.info("context from vector store "+context);
+//        SearchRequest searchRequest=SearchRequest
+//                                    .builder()
+//                                  .topK(5)
+//                .similarityThreshold(0.6)
+//                .query(query)
+//                                 .build();
+//
+//      List<Document> documentList=this.vectorStore.similaritySearch(searchRequest);
+//
+////        similar search in vector
+//        List<String> document =documentList.stream().map(Document::getText).toList();
+//         String context= String.join(",",document);
+//
+//         logger.info("context from vector store "+context);
 
 //        pass in context to the prompt
 
 
         return this.chatClient
                 .prompt()
-                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID,userID))
-                .system(system ->
-                        system.text(
-                                this.systemMessage
-                        ).param("document", context))
+//                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID,userID))
+//                .system(system ->
+//                        system.text(
+//                                this.systemMessage
+//                        ).param("document", context))
+//                .advisors(new QuestionAnswerAdvisor(vectorStore))
+                .advisors(QuestionAnswerAdvisor.builder(vectorStore).searchRequest(SearchRequest.builder().topK(3).similarityThreshold(0.5).build()).build())
                 .user(user ->
                         user.text(this.resourceUserMessage)
                                 .param("query", query))

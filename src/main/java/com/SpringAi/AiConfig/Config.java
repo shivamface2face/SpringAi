@@ -45,8 +45,8 @@ public class Config {
         return builder
                 .defaultAdvisors(
                          messageChatMemoryAdvisor,
-//                        new SimpleLoggerAdvisor(),
-                        new TokenPrintAdvisor(),
+                        new SimpleLoggerAdvisor(),
+//                        new TokenPrintAdvisor(),
                         new SafeGuardAdvisor(List.of("games"))
                 )
                 .build();
