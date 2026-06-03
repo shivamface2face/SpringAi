@@ -1,9 +1,12 @@
 package com.SpringAi.Service;
 
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,8 +22,13 @@ public class ChatServiceImpl implements ChatService {
 
     private final ChatClient chatClient;
 
+        private Logger logger = LoggerFactory.getLogger("chat Memory implimentation class "+ChatServiceImpl.class);
+
+
     @Value("classpath:Prompts/user_message.st")
     private Resource resourceUserMessage;
+    @Value("classpath:Prompts/system-message.st")
+    private Resource systemMessage;
 
     private final VectorStore vectorStore;
 
@@ -33,17 +41,36 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public String chatTemplate(String query,String userID) {
 
+//        load the data from vector store
+
+        SearchRequest searchRequest=SearchRequest
+                                    .builder()
+                                  .topK(5)
+                .similarityThreshold(0.6)
+                .query(query)
+                                 .build();
+
+      List<Document> documentList=this.vectorStore.similaritySearch(searchRequest);
+
+//        similar search in vector
+        List<String> document =documentList.stream().map(Document::getText).toList();
+         String context= String.join(",",document);
+
+         logger.info("context from vector store "+context);
+
+//        pass in context to the prompt
+
+
         return this.chatClient
                 .prompt()
                 .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID,userID))
                 .system(system ->
                         system.text(
-                                "you are a good coder in java and spring boot"
-                        ))
+                                this.systemMessage
+                        ).param("document", context))
                 .user(user ->
                         user.text(this.resourceUserMessage)
-                                .param("name", query)
-                                .param("example", "spring boot"))
+                                .param("query", query))
                 .call()
                 .content();
     }
