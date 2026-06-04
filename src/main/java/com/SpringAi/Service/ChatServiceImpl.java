@@ -7,6 +7,9 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
+import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
+import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,6 +64,20 @@ public class ChatServiceImpl implements ChatService {
 
 //        pass in context to the prompt
 
+//        advance rag
+
+        var advisor= RetrievalAugmentationAdvisor.builder()
+                .documentRetriever(VectorStoreDocumentRetriever.
+                builder()
+                        .vectorStore(this.vectorStore)
+                                .topK(3)
+                                .similarityThreshold(0.5)
+                                .build()
+                        )
+                .queryAugmenter(ContextualQueryAugmenter.builder().allowEmptyContext(true).build())
+                .build();
+
+
 
         return this.chatClient
                 .prompt()
@@ -70,7 +87,8 @@ public class ChatServiceImpl implements ChatService {
 //                                this.systemMessage
 //                        ).param("document", context))
 //                .advisors(new QuestionAnswerAdvisor(vectorStore))
-                .advisors(QuestionAnswerAdvisor.builder(vectorStore).searchRequest(SearchRequest.builder().topK(3).similarityThreshold(0.5).build()).build())
+//                .advisors(QuestionAnswerAdvisor.builder(vectorStore).searchRequest(SearchRequest.builder().topK(3).similarityThreshold(0.5).build()).build())
+                .advisors(advisor)
                 .user(user ->
                         user.text(this.resourceUserMessage)
                                 .param("query", query))
