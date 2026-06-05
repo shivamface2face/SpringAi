@@ -9,4 +9,5 @@ public interface ChatService {
 
     public String chatTemplate(String query,String userID);
      void saveData(List<String> list);
+     public String getResponse(String query);
 }

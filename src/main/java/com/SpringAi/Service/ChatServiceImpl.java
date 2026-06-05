@@ -9,6 +9,9 @@ import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvi
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
+import org.springframework.ai.rag.preretrieval.query.transformation.RewriteQueryTransformer;
+import org.springframework.ai.rag.preretrieval.query.transformation.TranslationQueryTransformer;
+import org.springframework.ai.rag.retrieval.join.ConcatenationDocumentJoiner;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -100,5 +103,44 @@ public class ChatServiceImpl implements ChatService {
     public void saveData(List<String> list) {
       List<Document>documentList= list.stream().map(Document::new).toList();
       this.vectorStore.add(documentList);
+    }
+
+    @Override
+    public String getResponse(String query) {
+
+//        adviosr
+//  1-       pre retrival query transformation
+        var advisor=RetrievalAugmentationAdvisor.builder()
+                .queryTransformers(
+                        RewriteQueryTransformer.builder()
+                                .chatClientBuilder(chatClient.mutate().clone())
+                                .build(),
+                        TranslationQueryTransformer.builder().chatClientBuilder(chatClient.mutate().clone()).targetLanguage("en").build()
+                )
+
+                //  2-       doucment retrival
+                .documentRetriever(
+                        VectorStoreDocumentRetriever.builder()
+                                .vectorStore(vectorStore)
+                                .topK(3)
+                                .similarityThreshold(0.5)
+                                .build()
+                )
+
+//                 3- post retrival document processing
+                .documentJoiner(new ConcatenationDocumentJoiner())
+                .queryAugmenter(ContextualQueryAugmenter.builder().build())
+                .build();
+
+
+
+
+//        call to LLM
+        return chatClient
+                .prompt()
+                .user(resourceUserMessage)
+                .advisors(advisor)
+                .call()
+                .content();
     }
 }

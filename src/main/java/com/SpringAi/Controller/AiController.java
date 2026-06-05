@@ -22,11 +22,18 @@ public class AiController {
     @GetMapping("/api")
     public ResponseEntity<String> chatTemplate(
             @RequestParam(value = "q", required = true) String query, @RequestHeader("userID") String userID)
-
     {
-
         return ResponseEntity.ok(
                 chatService.chatTemplate(query,userID)
+        );
+    }
+
+    @GetMapping("/chat")
+    public ResponseEntity<String> getResponse(
+            @RequestParam(value = "q", required = true) String query)
+    {
+        return ResponseEntity.ok(
+                chatService.getResponse(query)
         );
     }
 }
