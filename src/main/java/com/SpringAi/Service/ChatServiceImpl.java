@@ -128,6 +128,7 @@ public class ChatServiceImpl implements ChatService {
                 )
 
 //                 3- post retrival document processing
+
                 .documentJoiner(new ConcatenationDocumentJoiner())
                 .queryAugmenter(ContextualQueryAugmenter.builder().build())
                 .build();
