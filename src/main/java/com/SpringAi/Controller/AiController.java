@@ -34,15 +34,10 @@ public class AiController {
 
 
     @GetMapping("/api")
-    public ResponseEntity<Tut> chat(@RequestParam(value = "q", required = true) String query){
+    public ResponseEntity<String> chat(@RequestParam(value = "q", required = true) String query){
 
         return ResponseEntity.ok(chatService.chat(query));
     }
 
-//
-//    @GetMapping("/api")
-//    public ResponseEntity<String> chat(@RequestParam(value = "q", required = true) String query){
-//
-//        return ResponseEntity.ok(chatService.chat(query));
-//    }
+
 }
